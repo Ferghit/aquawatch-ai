@@ -1,0 +1,93 @@
+{
+  "baseline": {
+    "umbral": 3.5,
+    "validacion_2018": {
+      "eventos": 14,
+      "detectados": 7,
+      "perdidos": 7,
+      "recall": 0.5,
+      "precision": 0.5384615384615384,
+      "f1": 0.5185185185185186,
+      "falsas_alarmas": 6,
+      "falsas_alarmas_por_mes": 0.5347985347985349,
+      "latencia_mediana_h": 19.0
+    },
+    "prueba_2019": {
+      "eventos": 19,
+      "detectados": 7,
+      "perdidos": 12,
+      "recall": 0.3684210526315789,
+      "precision": 0.4375,
+      "f1": 0.39999999999999997,
+      "falsas_alarmas": 9,
+      "falsas_alarmas_por_mes": 0.75,
+      "latencia_mediana_h": 37.0
+    }
+  },
+  "isolation_forest": {
+    "umbral": 0.5379259729743286,
+    "validacion_2018": {
+      "eventos": 14,
+      "detectados": 6,
+      "perdidos": 8,
+      "recall": 0.42857142857142855,
+      "precision": 0.375,
+      "f1": 0.39999999999999997,
+      "falsas_alarmas": 10,
+      "falsas_alarmas_por_mes": 0.8913308913308914,
+      "latencia_mediana_h": 19.0
+    },
+    "prueba_2019": {
+      "eventos": 19,
+      "detectados": 7,
+      "perdidos": 12,
+      "recall": 0.3684210526315789,
+      "precision": 0.6363636363636364,
+      "f1": 0.4666666666666667,
+      "falsas_alarmas": 4,
+      "falsas_alarmas_por_mes": 0.3333333333333333,
+      "latencia_mediana_h": 36.0
+    }
+  },
+  "random_forest": {
+    "umbral": 0.77,
+    "validacion_2018": {
+      "eventos": 14,
+      "detectados": 4,
+      "perdidos": 10,
+      "recall": 0.2857142857142857,
+      "precision": 0.3333333333333333,
+      "f1": 0.30769230769230765,
+      "falsas_alarmas": 8,
+      "falsas_alarmas_por_mes": 0.7130647130647131,
+      "latencia_mediana_h": 38.0
+    },
+    "prueba_2019": {
+      "eventos": 19,
+      "detectados": 5,
+      "perdidos": 14,
+      "recall": 0.2631578947368421,
+      "precision": 0.20833333333333334,
+      "f1": 0.23255813953488372,
+      "falsas_alarmas": 19,
+      "falsas_alarmas_por_mes": 1.5833333333333333,
+      "latencia_mediana_h": 14.0
+    }
+  },
+  "notas": {
+    "presupuesto_falsas_alarmas_por_anio": 10,
+    "ventana_deteccion_h": 72,
+    "purga_dias": 7,
+    "eventos_2018": 14,
+    "eventos_2019": 19,
+    "variables": [
+      "z_max",
+      "z_top3",
+      "z_media",
+      "z_desv",
+      "n_sobre_3",
+      "zq_max"
+    ]
+  },
+  "mejor_modelo": "baseline"
+}
