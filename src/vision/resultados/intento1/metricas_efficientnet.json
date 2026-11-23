@@ -1,0 +1,202 @@
+{
+  "umbral": 0.3,
+  "val": {
+    "argmax_sin_umbral": {
+      "n": 59,
+      "accuracy": 0.9661016949152542,
+      "macro_f1": 0.9699146638801811,
+      "recall_hallazgos_deteccion": 1.0,
+      "recall_hallazgos_exacto": 0.9705882352941176,
+      "por_clase": {
+        "corrosion": {
+          "precision": 1.0,
+          "recall": 0.9411764705882353,
+          "f1-score": 0.9696969696969697,
+          "support": 17.0
+        },
+        "humedad": {
+          "precision": 0.8947368421052632,
+          "recall": 1.0,
+          "f1-score": 0.9444444444444444,
+          "support": 17.0
+        },
+        "sin_hallazgo": {
+          "precision": 1.0,
+          "recall": 0.9333333333333333,
+          "f1-score": 0.9655172413793104,
+          "support": 15.0
+        },
+        "indeterminada": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 10.0
+        }
+      }
+    },
+    "con_umbral": {
+      "n": 59,
+      "accuracy": 0.9661016949152542,
+      "macro_f1": 0.9699146638801811,
+      "recall_hallazgos_deteccion": 1.0,
+      "recall_hallazgos_exacto": 0.9705882352941176,
+      "por_clase": {
+        "corrosion": {
+          "precision": 1.0,
+          "recall": 0.9411764705882353,
+          "f1-score": 0.9696969696969697,
+          "support": 17.0
+        },
+        "humedad": {
+          "precision": 0.8947368421052632,
+          "recall": 1.0,
+          "f1-score": 0.9444444444444444,
+          "support": 17.0
+        },
+        "sin_hallazgo": {
+          "precision": 1.0,
+          "recall": 0.9333333333333333,
+          "f1-score": 0.9655172413793104,
+          "support": 15.0
+        },
+        "indeterminada": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 10.0
+        }
+      },
+      "matriz_confusion": [
+        [
+          16,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          17,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          14,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          10
+        ]
+      ]
+    },
+    "no_evaluable_%": 0.1694915254237288,
+    "no_evaluable_en_fotos_validas_%": 0.0,
+    "indeterminadas_detectadas_%": 1.0
+  },
+  "test": {
+    "argmax_sin_umbral": {
+      "n": 58,
+      "accuracy": 0.8448275862068966,
+      "macro_f1": 0.7294299450549451,
+      "recall_hallazgos_deteccion": 0.9428571428571428,
+      "recall_hallazgos_exacto": 0.9428571428571428,
+      "por_clase": {
+        "corrosion": {
+          "precision": 0.8333333333333334,
+          "recall": 0.8823529411764706,
+          "f1-score": 0.8571428571428571,
+          "support": 17.0
+        },
+        "humedad": {
+          "precision": 0.8571428571428571,
+          "recall": 1.0,
+          "f1-score": 0.9230769230769231,
+          "support": 18.0
+        },
+        "sin_hallazgo": {
+          "precision": 0.8823529411764706,
+          "recall": 1.0,
+          "f1-score": 0.9375,
+          "support": 15.0
+        },
+        "indeterminada": {
+          "precision": 0.5,
+          "recall": 0.125,
+          "f1-score": 0.2,
+          "support": 8.0
+        }
+      }
+    },
+    "con_umbral": {
+      "n": 58,
+      "accuracy": 0.8620689655172413,
+      "macro_f1": 0.7764119104579631,
+      "recall_hallazgos_deteccion": 0.9428571428571428,
+      "recall_hallazgos_exacto": 0.9428571428571428,
+      "por_clase": {
+        "corrosion": {
+          "precision": 0.8333333333333334,
+          "recall": 0.8823529411764706,
+          "f1-score": 0.8571428571428571,
+          "support": 17.0
+        },
+        "humedad": {
+          "precision": 0.9,
+          "recall": 1.0,
+          "f1-score": 0.9473684210526315,
+          "support": 18.0
+        },
+        "sin_hallazgo": {
+          "precision": 0.8823529411764706,
+          "recall": 1.0,
+          "f1-score": 0.9375,
+          "support": 15.0
+        },
+        "indeterminada": {
+          "precision": 0.6666666666666666,
+          "recall": 0.25,
+          "f1-score": 0.36363636363636365,
+          "support": 8.0
+        }
+      },
+      "matriz_confusion": [
+        [
+          15,
+          0,
+          1,
+          1
+        ],
+        [
+          0,
+          18,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          15,
+          0
+        ],
+        [
+          3,
+          2,
+          1,
+          2
+        ]
+      ]
+    },
+    "no_evaluable_%": 0.051724137931034475,
+    "no_evaluable_en_fotos_validas_%": 0.020000000000000018,
+    "indeterminadas_detectadas_%": 0.25,
+    "macro_f1_IC95": [
+      0.6639255824623354,
+      0.8870957784444153
+    ]
+  },
+  "etiquetas_sospechosas_para_revisar": 0
+}

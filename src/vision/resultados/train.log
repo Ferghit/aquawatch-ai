@@ -1,0 +1,11 @@
+Loaded pretrained weights for efficientnet-b0
+[cabeza] ep1 loss=1.276 f1_val=0.795 (25s)
+[cabeza] ep2 loss=1.048 f1_val=0.884 (25s)
+[cabeza] ep3 loss=0.947 f1_val=0.930 (25s)
+[fine-tuning] ep4 loss=0.788 f1_val=0.915 (59s)
+[fine-tuning] ep5 loss=0.587 f1_val=0.931 (55s)
+[fine-tuning] ep6 loss=0.541 f1_val=0.931 (56s)
+[fine-tuning] ep7 loss=0.469 f1_val=0.915 (57s)
+[fine-tuning] ep8 loss=0.517 f1_val=0.915 (56s)
+[fine-tuning] ep9 loss=0.448 f1_val=0.915 (58s)
+mejor macro-F1 val: 0.931

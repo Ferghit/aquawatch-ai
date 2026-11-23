@@ -1,0 +1,5 @@
+{
+  "umbral_confianza": 0.35,
+  "elegido_con": "validacion",
+  "criterio": "maximiza macro-F1 de la decisión final en val menos 0.25 x fracción de fotos válidas descartadas; mediana si hay empates"
+}

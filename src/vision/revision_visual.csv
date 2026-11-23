@@ -1,0 +1,8 @@
+ruta,clase_actual,particion,hallazgo_visual,accion_propuesta
+corrosion/corrosion_000.jpg,corrosion,val,"Marcas rojizas pequeñas en una vista lejana de la estructura; el detalle es insuficiente para distinguir óxido de suciedad","Revisar a tamaño completo con el equipo antes de usar como positivo claro"
+corrosion/corrosion_026.jpg,corrosion,train,"Pieza gris con depósitos y deterioro superficial; el tipo de deterioro no es claro","Dejar fuera de los positivos de una versión curada hasta confirmar"
+corrosion/corrosion_090.jpg,corrosion,train,"Pila de puente con marcas compatibles con corrosión; la escena se centra en una estructura ajena a tuberías","Conservar como ejemplo general; excluir si se crea un conjunto específico de tuberías"
+corrosion/corrosion_104.jpg,corrosion,test,"Sección de una pieza con depósitos marrones y revestimiento oscuro; el color por sí solo es ambiguo","Dejar fuera de los positivos de una versión curada hasta confirmar"
+humedad/humedad_004.jpg,humedad,train,"Pared gris con variaciones de tono; la señal puede ser iluminación o acabado","Dejar fuera de los positivos de una versión curada hasta confirmar"
+sin_hallazgo/tuberia_sana_025.jpg,sin_hallazgo,train,"Zona anaranjada en la brida; puede ser un acabado o corrosión superficial","Revisar la brida antes de usar como ejemplo de tubería sin hallazgo"
+sin_hallazgo/tuberia_sana_061.jpg,sin_hallazgo,train,"Marcas marrones en una unión y un elemento metálico de la tapa blanca","Revisar antes de usar como ejemplo de tubería sin hallazgo"

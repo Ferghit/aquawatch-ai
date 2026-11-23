@@ -6,7 +6,7 @@ Detecta anomalías en una red de agua con sensores, revisa fotos de inspección 
 ```
 pip install -r requirements.txt
 python -m src.ml.entrenar        # entrena y guarda src/ml/resultados/ (tarda unos minutos)
-python -m streamlit run app.py
+python -m streamlit run app.py   # el Bloque B ya trae sus pesos en src/vision/resultados/ (no hace falta reentrenar)
 ```
 Pruebas: `python -m pytest tests`
 
@@ -15,7 +15,8 @@ Pruebas: `python -m pytest tests`
 |---|---|
 | `app.py`, `Inicio.py`, `pages/` | Aplicación: Inicio y Bloques A, B, C, D |
 | `src/ml` | Bloque A (Persona 1): datos, modelos, `evaluar_anomalia` |
-| `src/vision`, `src/rag`, `src/agents` | Bloques B, C, D (vacíos por ahora) |
+| `src/vision` | Bloque B (Persona 2): datos, modelos, `analizar_inspeccion_visual` |
+| `src/rag`, `src/agents` | Bloques C, D (vacíos por ahora) |
 | `tests/` | Pruebas |
 | `ui.py` | Estilos y componentes comunes de las páginas |
 
@@ -34,12 +35,68 @@ evaluar_anomalia(serie)
 ```
 Con menos de 16 días devuelve `anomalia: False` con `incertidumbre: 1.0`.
 
+## Bloque B · Visión (Persona 2)
+Clasifica una foto de inspección en **corrosion**, **humedad**, **sin_hallazgo** o **indeterminada** (borrosa, oscura, quemada, pixelada o tapada) y dice si es *evaluable*.
+
+### Función para el agente (Persona 3 y Bloque D)
+```python
+from src.vision.inspeccion import analizar_inspeccion_visual
+analizar_inspeccion_visual(ruta_imagen)     # ruta, bytes, archivo subido o PIL.Image
+# -> {"clase": "corrosion|humedad|sin_hallazgo|indeterminada", "etiqueta": "Corrosión visible",
+#     "confianza": 0..1, "evaluable": bool, "clase_modelo": <la más probable>,
+#     "probabilidades": {clase: p}, "umbral": 0.35, "motivo": None|"imagen indeterminada"|"confianza baja",
+#     "modelo": "efficientnet-b0", "error": None|"mensaje"}
+```
+- `evaluable = False` cuando el modelo ve una imagen indeterminada **o** la confianza es menor que el umbral. En ese caso `clase` es `"indeterminada"` y el agente debe pedir otra foto o seguir con incertidumbre.
+- **Nunca lanza excepciones**: archivo inexistente, archivo que no es imagen o pesos que no cargan devuelven `evaluable: False` y `error` con el mensaje (clase `None`).
+- Los pesos están en el repo (`src/vision/resultados/efficientnet_b0.pt`, ~16 MB); no se descarga nada al usarla.
+
+### Cómo reproducirlo
+Las fotos van en `data/fotos/raw/<clase>/*.jpg` (carpeta ignorada por git; o define `AQUAWATCH_FOTOS`).
+```
+python -m src.vision.prepare_data   # redimensiona a 224x224, agrupa copias y divide 70/15/15 por grupo
+python -m src.vision.baseline       # referencia simple (RandomForest sobre color, brillo y nitidez)
+python -m src.vision.train_cnn      # EfficientNet-B0 preentrenado (necesita internet la primera vez) ~10 min en CPU
+python -m src.vision.evaluate       # umbral (con validación), métricas, matrices y ejemplos
+```
+El inventario de `DATA SET - 2.zip`, la revisión de etiquetas y los resultados con fotos propias están en [Datos del Bloque B](src/vision/DATASETS.md). Los enlaces y licencias originales todavía no se han verificado.
+
+### Decisiones
+- Las fotos se redimensionaron a 224×224. El conjunto se dividió por grupos de similitud, pero la revisión posterior encontró [versiones degradadas de una misma escena en conjuntos distintos](src/vision/pares_entre_conjuntos.csv).
+- **Indeterminada:** son 60 fotos degradadas a propósito. Como son pocas, el entrenamiento también genera degradaciones nuevas (desenfoque, oscuridad, sobreexposición, pixelado, banda encima) **solo a partir de fotos de entrenamiento**.
+- **Umbral de «no evaluable»:** se elige solo con validación (maximiza macro-F1 menos una penalización por descartar fotos buenas). Valor: 0.35.
+- Preentrenado en ImageNet con el paquete `efficientnet_pytorch` (pesos desde GitHub).
+
+### Resultados de la prueba interna (58 fotos, 8 indeterminadas)
+| Modelo | Macro-F1 | Recall de hallazgos |
+|---|---|---|
+| Referencia simple (RandomForest) | 0.82 | 0.86 |
+| EfficientNet-B0, solo argmax | 0.95 | 1.00 |
+| **EfficientNet-B0 + umbral 0.35 (el que usa la app)** | **0.93** (IC 95 %: 0.83–1.00) | **0.97** |
+
+El umbral descartó 1 foto válida (una tubería oxidada con fondo azul), por eso baja un poco frente al argmax; se mantiene porque la guía exige el caso «no evaluable». Detecta 6 de 8 indeterminadas.
+
+### Historia del entrenamiento (para ser transparentes)
+1. **Intento 1** (sin degradaciones nuevas): macro-F1 de prueba 0.78; detectaba 2 de 8 indeterminadas aunque en validación detectaba las 10. Carpeta `resultados/intento1/`.
+2. **Intento 2** (+ degradaciones sintéticas): 0.87; fallaban las fotos sobreexpuestas. `resultados/intento2/`.
+3. **Intento 3 / final** (+ sobreexposición): 0.93.
+Los intentos 2 y 3 se decidieron **después de mirar los errores en la prueba**. Ese ajuste y los cruces de escenas entre conjuntos hacen que 0.93 sea una estimación optimista. Con solo 8 indeterminadas, un acierto más o menos mueve mucho el resultado.
+
+### Primera prueba externa con fotos propias
+
+Con **12 fotos propias (tres por clase)**, EfficientNet-B0 obtuvo **91,7 % de exactitud (11/12)** y un **macro-F1 de 0,914** con el umbral de 0,35. Acertó el **100 %** en humedad, sin hallazgo e indeterminada (3/3 en cada clase) y **2 de 3** en corrosión. El único error fue `corrosion_1.jpeg`, clasificada como **sin hallazgo** con **52,8 % de confianza**.
+
+Es una **primera validación preliminar** por el tamaño de la muestra. [Matriz de confusión](src/vision/resultados/cm_externo.png) · [Métricas completas](src/vision/resultados/metricas_efficientnet.json).
+
+### Límites
+El material de entrenamiento combina tuberías, otras estructuras y paredes. La prueba externa inicial tiene pocas fotos para generalizar el resultado a otras instalaciones. El clasificador identifica señales visibles. La humedad aparente puede tener varias causas y algunas fotos sobreexpuestas se aceptan por error.
+
 ## Resultados del Bloque A (prueba 2019, 19 fugas)
 Ver la tabla en la página *Bloque A · Modelos* (se genera al entrenar). El mejor modelo se elige solo con la validación de 2018.
 Límites: red simulada, pocas fugas (14 y 19), y las fugas pequeñas casi no mueven la presión.
 
 ## Estado
 - [x] Bloque A (Persona 1)
-- [ ] Bloque B · Visión (Persona 2)
+- [x] Bloque B · Visión (Persona 2) — primera prueba con fotos propias completada. Fuentes y licencias originales sin verificar.
 - [ ] Bloque C · Manual y chat (Persona 3)
 - [ ] Bloque D · Agente (Persona 4)

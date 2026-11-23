@@ -1,0 +1,59 @@
+{
+  "historial": [
+    {
+      "etapa": "cabeza",
+      "epoca": 1,
+      "loss_train": 1.2762846305452544,
+      "f1_val": 0.7954326923076924
+    },
+    {
+      "etapa": "cabeza",
+      "epoca": 2,
+      "loss_train": 1.0475462453118687,
+      "f1_val": 0.8841103341103341
+    },
+    {
+      "etapa": "cabeza",
+      "epoca": 3,
+      "loss_train": 0.9470043022057105,
+      "f1_val": 0.9302751782531195
+    },
+    {
+      "etapa": "fine-tuning",
+      "epoca": 4,
+      "loss_train": 0.7879252355674218,
+      "f1_val": 0.9150484340139513
+    },
+    {
+      "etapa": "fine-tuning",
+      "epoca": 5,
+      "loss_train": 0.5868589055949244,
+      "f1_val": 0.9305696003415692
+    },
+    {
+      "etapa": "fine-tuning",
+      "epoca": 6,
+      "loss_train": 0.5412421197726809,
+      "f1_val": 0.9305696003415692
+    },
+    {
+      "etapa": "fine-tuning",
+      "epoca": 7,
+      "loss_train": 0.4689283691603562,
+      "f1_val": 0.9150484340139513
+    },
+    {
+      "etapa": "fine-tuning",
+      "epoca": 8,
+      "loss_train": 0.5168237184656077,
+      "f1_val": 0.9150484340139513
+    },
+    {
+      "etapa": "fine-tuning",
+      "epoca": 9,
+      "loss_train": 0.4477435901247222,
+      "f1_val": 0.9149839407903924
+    }
+  ],
+  "mejor_f1_val": 0.9305696003415692
+}

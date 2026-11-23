@@ -1,0 +1,16 @@
+ruta_clara,particion_clara,ruta_degradada,particion_degradada
+sin_hallazgo/tuberia_sana_068.jpg,test,indeterminada/indeterminada_002.jpg,train
+humedad/humedad_060.jpg,train,indeterminada/indeterminada_007.jpg,test
+corrosion/corrosion_096.jpg,train,indeterminada/indeterminada_011.jpg,val
+sin_hallazgo/tuberia_sana_101.jpg,train,indeterminada/indeterminada_014.jpg,test
+humedad/humedad_075.jpg,train,indeterminada/indeterminada_017.jpg,val
+corrosion/corrosion_052.jpg,train,indeterminada/indeterminada_020.jpg,test
+humedad/humedad_017.jpg,test,indeterminada/indeterminada_025.jpg,train
+humedad/humedad_088.jpg,train,indeterminada/indeterminada_029.jpg,val
+corrosion/corrosion_104.jpg,test,indeterminada/indeterminada_030.jpg,train
+corrosion/corrosion_047.jpg,val,indeterminada/indeterminada_032.jpg,test
+corrosion/corrosion_009.jpg,train,indeterminada/indeterminada_035.jpg,val
+humedad/humedad_034.jpg,train,indeterminada/indeterminada_043.jpg,test
+humedad/humedad_094.jpg,train,indeterminada/indeterminada_047.jpg,val
+humedad/humedad_110.jpg,test,indeterminada/indeterminada_053.jpg,val
+corrosion/corrosion_108.jpg,train,indeterminada/indeterminada_059.jpg,val
