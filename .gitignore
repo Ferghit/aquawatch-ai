@@ -3,4 +3,6 @@ __pycache__/
 *.pyc
 .venv/
 data/fotos/
+data/manuales/originales/
+data/manuales/indice/
 src/ml/resultados/*.joblib

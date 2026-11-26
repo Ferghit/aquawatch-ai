@@ -95,8 +95,32 @@ El material de entrenamiento combina tuberías, otras estructuras y paredes. La 
 Ver la tabla en la página *Bloque A · Modelos* (se genera al entrenar). El mejor modelo se elige solo con la validación de 2018.
 Límites: red simulada, pocas fugas (14 y 19), y las fugas pequeñas casi no mueven la presión.
 
+## Bloque C · Manual y chat
+El inventario, alcance, condiciones de uso y prioridad de las fuentes está en [Fuentes del Bloque C](data/manuales/FUENTES.md). Los cinco PDF originales se guardan localmente en `data/manuales/originales/` (ignorados por Git); cada integrante debe obtenerlos desde los enlaces institucionales del inventario.
+
+```powershell
+# Después de actualizar dependencias y copiar .env.example a .env:
+pip install -r requirements.txt
+python -m src.rag.indexar
+python -m streamlit run app.py
+```
+
+El indexador extrae fragmentos con ID, institución, alcance, URL y página del PDF, y construye una búsqueda local TF-IDF. El chat usa LangChain, Groq y salida estructurada Pydantic; configura `GROQ_API_KEY` en `.env` (modelo predeterminado: `openai/gpt-oss-20b`). Sin clave o ante un fallo del servicio, muestra la evidencia recuperada y sus citas sin inventar una respuesta. La página del Bloque C ofrece ejemplos de consulta y campos opcionales guiados para zona, mediciones y hallazgos visuales. Los embeddings semánticos OpenAI son una opción independiente: requieren `OPENAI_API_KEY` y `python -m src.rag.indexar --embeddings`; sin ellos la búsqueda local TF-IDF sigue funcionando. `consultar_manual_mantenimiento(consulta)` está en `src/rag/manual.py`; devuelve `hay_evidencia`, `fragmentos`, `metodo` y `error`.
+
+El índice local se construye desde MVCS, OTASS, EMAPA HVCA, OMS y SEDALORETO; no contiene procedimientos de SEDALIB. El manual de EMAPA HVCA se procesa desde una transcripción asistida por IA de 48 páginas; sus respuestas se identifican como referencia de otra EPS y sus citas conservan las páginas físicas del documento. La transcripción incluye tablas reconstruidas: verificar las cifras de la página impresa 8 y la cifra marcada como ilegible en la 47 contra el PDF. Se revisaron planes de emergencia de SEDALIB y manuales organizativos, pero no se incorporan como procedimientos generales de mantenimiento. Los umbrales de recuperación son iniciales y deben ajustarse con la evaluación de 20 preguntas, que es una muestra de desarrollo curada, no una prueba independiente. No se incorpora al índice la copia de Scribd atribuida a SEDALIB porque no se pudo autenticar su edición ni aprobación. Las referencias de EMAPA HVCA y SEDALORETO se identifican como prácticas de otras EPS, no como procedimientos locales.
+
+### Evaluación del RAG
+
+El conjunto de 20 consultas y sus páginas de referencia está en `data/manuales/evaluacion/preguntas.jsonl`. Ejecuta la evaluación local sin llamadas externas:
+
+```powershell
+python -m src.rag.evaluar
+```
+
+La pestaña **Evaluación del RAG** muestra Recall@k, precisión de páginas recuperadas, una comparación editable RAG/sin RAG y campos para fidelidad, cobertura, exactitud de citas y abstenciones. Los puntajes guardados son una revisión preliminar que debe validar el grupo. Para generar o actualizar las respuestas comparativas se puede ejecutar `python -m src.rag.evaluar --generar-respuestas`; esto requiere `GROQ_API_KEY` y realiza hasta 40 solicitudes, sujetas a los límites de tu cuenta. Se guardan avances parciales y las preguntas completadas se reutilizan al reanudar. Q20 adjunta `data/manuales/evaluacion/documento_inyeccion.txt`, una prueba sintética de instrucciones maliciosas que permanece fuera del índice RAG.
+
 ## Estado
 - [x] Bloque A (Persona 1)
 - [x] Bloque B · Visión (Persona 2) — primera prueba con fotos propias completada. Fuentes y licencias originales sin verificar.
-- [ ] Bloque C · Manual y chat (Persona 3)
+- [ ] Bloque C · Manual y chat (Persona 3) — ingesta, RAG local, chat y evaluación de recuperación implementados; pendientes generación comparativa sin/con RAG y revisión humana de faithfulness, cobertura y citas (requiere clave de modelo).
 - [ ] Bloque D · Agente (Persona 4)

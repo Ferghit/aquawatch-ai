@@ -1,0 +1,65 @@
+[
+  {
+    "id": "mvcs_rehab_2014",
+    "archivo": "mvcs_rehabilitacion_redes.pdf",
+    "titulo": "Guía de métodos para rehabilitar o renovar redes de distribución de agua potable",
+    "autor": "Ministerio de Vivienda, Construcción y Saneamiento; Dirección Nacional de Saneamiento",
+    "anio": "2014",
+    "alcance": "Perú, nacional",
+    "prioridad": 1,
+    "url": "https://ww3.vivienda.gob.pe/grd/docs/normassectorialestado/Normas%20Sectoriales%20GRD/03%20Resoluciones%20GRD%20-%20Sectorial/06%20RM%20N%C2%B0%20019-2014-VIVIENDA.pdf",
+    "licencia": "No se encontró una licencia abierta declarada en el portal",
+    "incluir": true
+  },
+  {
+    "id": "otass_distribucion_ec1",
+    "archivo": "otass_distribucion_agua.pdf",
+    "titulo": "Perfil ocupacional de distribución de agua potable: Guía de capacitación EC1",
+    "autor": "Organismo Técnico de la Administración de los Servicios de Saneamiento (OTASS); revisión técnica: Tito Abad Suárez y Vladimir Laura Delgado",
+    "anio": "s. f. (archivo publicado en portal oficial en 2023)",
+    "alcance": "Perú, nacional",
+    "prioridad": 1,
+    "url": "https://cdn.www.gob.pe/uploads/document/file/4495375/Gu%C3%ADa%20De%20Capacitaci%C3%B3n%20-%20Distribuci%C3%B3n%20Agua%20Potable%20EC1.pdf?v=1683042128",
+    "licencia": "No se encontró una licencia abierta declarada en el portal",
+    "incluir": true
+  },
+  {
+    "id": "emapa_hvca_redes",
+    "archivo": "emapa_huancavelica_manual_redes.pdf",
+    "archivo_texto_ocr": "emapa_huancavelica_manual_redes_ocr.txt",
+    "titulo": "Manual de Operación y Mantenimiento de Sistema de Redes HVCA",
+    "autor": "Empresa Municipal de Agua Potable y Alcantarillado de Huancavelica (EMAPA HVCA)",
+    "anio": "2021 (listado institucional); publicado en gob.pe en 2022",
+    "alcance": "Perú, procedimiento de una EPS de Huancavelica",
+    "prioridad": 2,
+    "url": "https://www.gob.pe/institucion/emapahuancavelica/informes-publicaciones/2824466-manual-de-operacion-y-mantenimiento",
+    "licencia": "No se encontró una licencia abierta declarada en el portal",
+    "incluir": true,
+    "nota_extraccion": "Se indexa desde una transcripción asistida por IA, con marcadores de las 48 páginas.",
+    "nota_calidad": "Según quien entregó el archivo, Claude transcribió el PDF. Las tablas fueron reconstruidas; se recomienda cotejar las cifras de la página impresa 8. En la página 47 se marcó una cifra como ilegible; verificar cifras y erratas contra el PDF antes de dar instrucciones precisas."
+  },
+  {
+    "id": "who_wsp_2023",
+    "archivo": "who_wsp_2023.pdf",
+    "titulo": "Water safety plan manual: step-by-step risk management for drinking-water suppliers (second edition)",
+    "autor": "World Health Organization",
+    "anio": "2023",
+    "alcance": "Internacional, referencia general",
+    "prioridad": 3,
+    "url": "https://www.who.int/publications/i/item/9789240067691",
+    "licencia": "CC BY-NC-SA 3.0 IGO según la ficha oficial",
+    "incluir": true
+  },
+  {
+    "id": "sedaloreto_redes_2015",
+    "archivo": "sedaloreto_mantenimiento_redes.pdf",
+    "titulo": "Manual de Mantenimiento de Redes de Agua y Desagüe",
+    "autor": "EPS SEDALORETO S.A.",
+    "anio": "2015 (versión aprobada; actualización enero de 2015)",
+    "alcance": "Perú, procedimiento de otra EPS; referencia comparativa, no protocolo SEDALIB",
+    "prioridad": 2,
+    "url": "https://sedaloreto.com.pe/transparencia/planeaorganizacion/manuales/9.MaPro-MantenimientoRedes.pdf",
+    "licencia": "No se encontró una licencia abierta declarada en el portal",
+    "incluir": true
+  }
+]

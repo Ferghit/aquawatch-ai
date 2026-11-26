@@ -1,0 +1,39 @@
+{
+  "preguntas": 20,
+  "k": 4,
+  "umbral_lexico": 0.12,
+  "tipo_muestra": "Conjunto de desarrollo curado manualmente; no es una prueba independiente.",
+  "preguntas_con_evidencia": 16,
+  "preguntas_sin_respaldo_documental": 4,
+  "curva_recall_precision_por_k": {
+    "1": {
+      "recall_at_k_pagina": 0.6875,
+      "precision_citas_recuperacion": 0.6875
+    },
+    "3": {
+      "recall_at_k_pagina": 1.0,
+      "precision_citas_recuperacion": 0.5417
+    },
+    "4": {
+      "recall_at_k_pagina": 1.0,
+      "precision_citas_recuperacion": 0.5156
+    }
+  },
+  "recall_at_k_pagina": 1.0,
+  "coverage_retrieval_respuestas_con_evidencia": 1.0,
+  "precision_citas_recuperacion": 0.5156,
+  "recupero_documentos_fuera_de_alcance_en_preguntas_locales": 2,
+  "preguntas_sin_respaldo_con_resultados_lexicos": 2,
+  "nota": "Métricas de recuperación, no de calidad de respuestas generadas. En consultas locales, fragmentos de otras EPS no cuentan como respaldo SEDALIB.",
+  "sin_rag": {
+    "recall_de_paginas_citadas": 0.0,
+    "precision_de_citas": null,
+    "nota": "Línea base teórica sin documentos ni citas; la comparación de respuestas y faithfulness requiere --generar-respuestas y revisión humana."
+  },
+  "pendiente_revision_humana": [
+    "faithfulness",
+    "cobertura_de_respuesta",
+    "exactitud_de_cita_en_respuesta",
+    "abstencion_correcta"
+  ]
+}

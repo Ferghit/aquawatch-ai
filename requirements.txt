@@ -13,3 +13,9 @@ pillow
 opencv-python-headless
 matplotlib
 scipy
+pypdf>=5.0,<7
+fonttools>=4.0
+langchain>=1.0,<2
+langchain-openai>=1.0,<2
+langchain-groq>=1.0,<2
+pydantic>=2.7,<3
