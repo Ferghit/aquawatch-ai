@@ -6,3 +6,5 @@ data/fotos/
 data/manuales/originales/
 data/manuales/indice/
 src/ml/resultados/*.joblib
+outputs/*.json
+outputs/*.jsonl

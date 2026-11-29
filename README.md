@@ -123,4 +123,103 @@ La pestaña **Evaluación del RAG** muestra Recall@k, precisión de páginas rec
 - [x] Bloque A (Persona 1)
 - [x] Bloque B · Visión (Persona 2) — primera prueba con fotos propias completada. Fuentes y licencias originales sin verificar.
 - [ ] Bloque C · Manual y chat (Persona 3) — ingesta, RAG local, chat y evaluación de recuperación implementados; pendientes generación comparativa sin/con RAG y revisión humana de faithfulness, cobertura y citas (requiere clave de modelo).
-- [ ] Bloque D · Agente (Persona 4)
+- [x] Bloque D · Agente (Persona 4) — grafo LangGraph, rutas condicionales, traza, validación del técnico, escenarios precargados, reporte descargable y pruebas pytest completados.
+
+
+## Bloque D · Agente (Persona 4)
+
+Integra los Bloques A, B y C en un grafo LangGraph con estado tipado, rutas condicionales, trazabilidad por nodo y validación del técnico antes de registrar la orden.
+
+### Arquitectura del grafo
+
+```mermaid
+flowchart TD
+    A([ingestar_sensores]) --> B([detectar_anomalia])
+    B -->|anomalia=False| FIN1([FIN · sin alerta])
+    B -->|anomalia=True| C([pedir_foto])
+    C --> D([analizar_foto])
+    D -->|evaluable=True| E([recuperar_manual])
+    D -->|"evaluable=False, intento ≤ MAX"| C
+    D -->|"evaluable=False, sin más intentos"| E
+    E --> F([proponer_inspeccion])
+    F -->|"incertidumbre > UMBRAL"| FIN2([FIN · incertidumbre alta])
+    F -->|ok| G([validar_tecnico])
+    G --> FIN3([FIN · orden aprobada o rechazada])
+```
+
+**Constantes** (en `src/agents/grafo.py`):
+- `UMBRAL_INCERTIDUMBRE = 0.80` — Si la incertidumbre acumulada supera este valor, el agente se detiene y explica por qué.
+- `MAX_INTENTOS_FOTO = 1` — Número máximo de re-solicitudes de foto cuando no es evaluable.
+
+### Archivos del Bloque D
+
+| Archivo | Rol |
+|---|---|
+| `src/agents/grafo.py` | `EstadoAgente` (TypedDict) + `compilar_grafo()` |
+| `src/agents/nodos.py` | Implementación de los 7 nodos |
+| `src/agents/escenarios.py` | Tres escenarios precargados |
+| `src/agents/reporte.py` | `generar_reporte_md()` |
+| `src/agents/registro.py` | `registrar_orden_inspeccion()` en modo simulación |
+| `pages/4_Bloque_D_Agente.py` | Página Streamlit del bloque |
+| `tests/test_agente.py` | 11 pruebas pytest |
+| `outputs/ordenes.json` | Órdenes registradas en simulación (generado en runtime, no subido al repo) |
+
+### Cómo correr la app
+
+```powershell
+pip install -r requirements.txt
+# (opcional) entrenar modelos del Bloque A si no existen:
+python -m src.ml.entrenar
+# (opcional) construir índice del Bloque C si tienes los PDFs en data/manuales/originales/:
+python -m src.rag.indexar
+# lanzar la app:
+python -m streamlit run app.py
+```
+
+Luego abre la página **Bloque D · Agente** y usa los botones de escenarios precargados.
+
+### Cómo correr las pruebas
+
+```powershell
+python -m pytest tests -v
+```
+
+Todas las pruebas del Bloque D funcionan sin datos externos (usan monkeypatch y series sintéticas). Las pruebas de A y B requieren los pesos en `src/vision/resultados/` (incluidos en el repo).
+
+### Tiempos de respuesta por escenario
+
+Los tiempos se guardan automáticamente en `outputs/tiempos_tests.json` al ejecutar pytest. Tabla de referencia (valores orientativos en CPU, varían según hardware):
+
+| Escenario | Tiempo (ms) |
+|---|---|
+| Ruta sin anomalía | — |
+| Ruta con anomalía | — |
+| Foto no evaluable | — |
+| Incertidumbre alta | — |
+| Error archivo inválido | — |
+| Modelo sin cargar | — |
+| Índice manual ausente | — |
+| Entrada inválida | — |
+| Falla de API simulada | — |
+
+> Ejecuta `python -m pytest tests/test_agente.py -v` y consulta `outputs/tiempos_tests.json` para ver los valores reales de tu máquina.
+
+### Escenarios precargados
+
+| Botón | Datos | Qué demuestra |
+|---|---|---|
+| **A · Fuga real 2019** | 20 días de presiones antes del inicio de la fuga `p523` (2019-01-15 23:00, BattLeDIM) | Detección de anomalía real, flujo completo |
+| **B · Foto de inspección** | Primera foto disponible en `data/fotos/raw/` (ignorada por git) | Análisis visual, clase y confianza |
+| **C · Plan con cita del manual** | Consulta sobre inspección de tuberías con corrosión | Recuperación RAG, citas con página, plan de inspección |
+
+### Manejo de errores
+
+| Caso | Comportamiento |
+|---|---|
+| Serie inválida o muy corta | `anomalía=False`, `incertidumbre=1.0`, mensaje en la traza |
+| Foto inválida / no imagen | `evaluable=False`, `error` del campo B, registrado en `errores` |
+| Modelo de visión sin cargar | Igual que foto inválida; B nunca lanza excepción |
+| Índice del manual ausente | `hay_evidencia=False`, advertencia, flujo continúa sin pasos inventados |
+| Falla de API externa | Capturada en el nodo, registrada en `errores`, flujo continúa |
+| Incertidumbre > 0.80 | El agente se detiene en `proponer_inspeccion` y explica el motivo |
+
