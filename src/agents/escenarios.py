@@ -17,20 +17,21 @@ RAIZ = Path(__file__).resolve().parents[2]
 # ---------------------------------------------------------------------------
 
 def escenario_a_serie_anomalia() -> dict[str, Any]:
-    """Carga una ventana de 20 días antes del inicio de la fuga p523 (2019).
+    """Carga la ventana inicial de 2019 (16 días, 384 h) hasta después del inicio de la fuga p523.
 
-    La primera fuga registrada en 2019 es p523 el 2019-01-15 23:00.
-    Tomamos [2019-01-15 00:00 - 20 días, 2019-01-15 22:00] para tener
-    al menos 16 días de historia y la última hora justo antes de la fuga.
+    El CSV de 2019 comienza el 2019-01-01 00:00 y la primera fuga (p523) inicia el
+    2019-01-15 23:00. Tomamos [2019-01-01 00:00, 2019-01-16 23:00] (384 filas =
+    16 días = MIN_HISTORIAL_DIAS * 24 h), suficiente para que evaluar_anomalia()
+    calcule la línea base y detecte la caída de presión.
 
-    Devuelve un dict con 'serie', 'descripcion', 'solicitud' y 'info'.
-    Si los datos no están disponibles, devuelve 'serie': None y un
-    mensaje explicativo en 'error'.
+    Devuelve un dict con 'serie', 'descripcion', 'solicitud', 'info' y 'error'.
+    Si los datos no están disponibles o la serie tiene menos de 384 filas,
+    devuelve 'serie': None y un mensaje explicativo en 'error'.
     """
     import pandas as pd
+    from src.ml.sensores import MIN_HISTORIAL_DIAS, cargar_anio
 
     try:
-        from src.ml.sensores import cargar_anio
         p, _f, _fugas = cargar_anio(2019)
     except FileNotFoundError as exc:
         return {
@@ -50,23 +51,39 @@ def escenario_a_serie_anomalia() -> dict[str, Any]:
             "info": "Error al cargar los datos de sensores.",
         }
 
-    # Inicio de la primera fuga listada (p523, 2019-01-15 23:00)
+    # Ventana desde el inicio de 2019 hasta 24 h después del inicio de p523 (384 filas)
     inicio_fuga = pd.Timestamp("2019-01-15 23:00")
-    fin_ventana = inicio_fuga - pd.Timedelta(hours=1)      # última hora antes de la fuga
-    ini_ventana = fin_ventana - pd.Timedelta(days=20)       # 20 días de historia
+    ini_ventana = pd.Timestamp("2019-01-01 00:00")
+    fin_ventana = pd.Timestamp("2019-01-16 23:00")
 
     serie = p.loc[ini_ventana:fin_ventana].copy()
+    min_filas = 24 * MIN_HISTORIAL_DIAS
+    if len(serie) < min_filas:
+        msg = (
+            f"La serie extraída tiene {len(serie)} filas y se requieren al menos "
+            f"{min_filas} filas ({MIN_HISTORIAL_DIAS} días horarios) para evaluar anomalías."
+        )
+        return {
+            "serie": None,
+            "descripcion": "Serie con anomalía (fuga p523, 2019)",
+            "solicitud": "Fuga sospechosa en sector norte — verificar presión en zona p523",
+            "error": msg,
+            "info": msg,
+        }
 
     return {
         "serie": serie,
         "descripcion": (
-            "Serie de presiones 2019 — 20 días antes del inicio de la fuga p523 "
+            "Serie de presiones 2019 — ventana de 16 días con inicio de fuga p523 "
             f"({inicio_fuga.strftime('%Y-%m-%d %H:%M')}). "
-            f"Ventana: {ini_ventana.strftime('%Y-%m-%d')} → {fin_ventana.strftime('%Y-%m-%d %H:%M')}, "
+            f"Ventana: {ini_ventana.strftime('%Y-%m-%d %H:%M')} → {fin_ventana.strftime('%Y-%m-%d %H:%M')}, "
             f"{len(serie)} horas, {serie.shape[1]} sensores."
         ),
         "solicitud": "Fuga sospechosa en sector norte — verificar presión en zona p523",
-        "info": f"Fuga real p523: inicio {inicio_fuga}, caudal máx 28.4 m³/h (datos BattLeDIM).",
+        "info": (
+            f"Fuga real p523: inicio {inicio_fuga.strftime('%Y-%m-%d %H:%M')}, "
+            "caudal máx 28.4 m³/h (datos BattLeDIM, 384 filas)."
+        ),
         "error": None,
     }
 
