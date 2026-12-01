@@ -43,10 +43,26 @@ _DEFAULTS: dict = {
     "serie_escenario": None,     # DataFrame cargado por escenario A
     "foto_escenario": None,      # ruta de foto de escenario B
     "solicitud_previa": "",
+    "chk_usar_serie_a": False,
+    "chk_usar_foto_b": False,
 }
 for k, v in _DEFAULTS.items():
     if k not in st.session_state:
         st.session_state[k] = v
+
+
+def _cargar_serie_a() -> dict:
+    """Carga la serie del escenario A en session_state y activa su checkbox."""
+    esc_a = escenario_a_serie_anomalia()
+    if not esc_a["error"]:
+        st.session_state.serie_escenario = esc_a["serie"]
+        st.session_state.chk_usar_serie_a = True
+    return esc_a
+
+
+def _indice_manual_disponible() -> bool:
+    """Indica si el índice local del manual (Bloque C) ya fue construido."""
+    return (AQUI / "data" / "manuales" / "indice" / "tfidf.joblib").is_file()
 
 # ---------------------------------------------------------------------------
 # Escenarios precargados
@@ -60,35 +76,55 @@ col_a, col_b, col_c = st.columns(3)
 
 with col_a:
     if st.button("📈 A · Fuga real 2019", use_container_width=True):
-        esc = escenario_a_serie_anomalia()
+        esc = _cargar_serie_a()
         if esc["error"]:
             st.warning(f"⚠️ {esc['info']}")
         else:
-            st.session_state.serie_escenario = esc["serie"]
             st.session_state.foto_escenario = None
+            st.session_state.chk_usar_foto_b = False
             st.session_state.solicitud_previa = esc["solicitud"]
             st.success(esc["descripcion"])
             st.caption(esc.get("info", ""))
 
 with col_b:
     if st.button("📷 B · Foto de inspección", use_container_width=True):
+        esc_a = _cargar_serie_a()
         esc = escenario_b_foto()
+        st.session_state.solicitud_previa = esc["solicitud"]
+        if esc_a["error"]:
+            st.warning(f"⚠️ No se pudo cargar la serie de sensores: {esc_a['info']}")
         if esc["error"]:
-            st.warning(f"⚠️ {esc['info']}")
+            st.session_state.foto_escenario = None
+            st.session_state.chk_usar_foto_b = False
+            st.warning(
+                f"⚠️ {esc['info']} "
+                "Puedes subir una foto manualmente en el formulario; "
+                "la serie de sensores del Escenario A ya quedó activada."
+            )
         else:
             st.session_state.foto_escenario = esc["ruta"]
-            st.session_state.solicitud_previa = esc["solicitud"]
+            st.session_state.chk_usar_foto_b = True
             st.success(esc["descripcion"])
             st.caption(esc.get("info", ""))
 
 with col_c:
     if st.button("📚 C · Plan con cita del manual", use_container_width=True):
+        esc_a = _cargar_serie_a()
         esc = escenario_c_manual()
         st.session_state.solicitud_previa = esc["solicitud"]
         st.session_state.foto_escenario = None
-        st.session_state.serie_escenario = None
-        st.info(esc["descripcion"])
-        st.caption(esc.get("info", ""))
+        st.session_state.chk_usar_foto_b = False
+        if esc_a["error"]:
+            st.warning(f"⚠️ No se pudo cargar la serie de sensores: {esc_a['info']}")
+        if not _indice_manual_disponible():
+            st.warning(
+                "⚠️ Falta el índice del manual (`data/manuales/indice/tfidf.joblib`). "
+                "Coloca los PDFs en `data/manuales/originales/` y ejecuta "
+                "`python -m src.rag.indexar`. El agente igual correrá sin romperse."
+            )
+        else:
+            st.info(esc["descripcion"])
+            st.caption(esc.get("info", ""))
 
 st.divider()
 
@@ -116,13 +152,13 @@ with st.form("formulario_agente"):
     with _col1:
         usar_serie_escenario = st.checkbox(
             "Usar serie de sensores del Escenario A",
-            value=(st.session_state.serie_escenario is not None),
-            help="Activa esta opción si ya cargaste el Escenario A.",
+            key="chk_usar_serie_a",
+            help="Activa esta opción si ya cargaste el Escenario A, B o C.",
         )
     with _col2:
         usar_foto_escenario = st.checkbox(
             "Usar foto del Escenario B",
-            value=(st.session_state.foto_escenario is not None),
+            key="chk_usar_foto_b",
             help="Activa esta opción si ya cargaste el Escenario B.",
         )
 
@@ -148,7 +184,7 @@ if ejecutar:
     # Determinar foto
     ruta_foto = None
     if foto_subida is not None:
-        ruta_foto = foto_subida          # objeto tipo archivo (aceptado por analizar_inspeccion_visual)
+        ruta_foto = foto_subida.getvalue()  # bytes, idéntico al Bloque B
     elif usar_foto_escenario and st.session_state.foto_escenario is not None:
         ruta_foto = st.session_state.foto_escenario
 
@@ -165,6 +201,8 @@ if ejecutar:
         "incertidumbre": 0.0,
         "aprobacion": None,
         "intentos_foto": 0,
+        "foto_previa_firma": None,
+        "reintento_sin_foto_nueva": False,
         "detenido": False,
         "errores": [],
         "traza": [],
@@ -197,14 +235,18 @@ if st.session_state.grafo_ejecutado and st.session_state.estado_agente:
     pasos = est.get("pasos_inspeccion") or []
     errores = est.get("errores") or []
 
+    hay_serie = est.get("serie_sensores") is not None
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         anomalia = ra.get("anomalia", False)
-        ui.kpi(
-            "Anomalía",
-            "🔴 Sí" if anomalia else "🟢 No",
-            f"Puntuación: {ra.get('puntuacion', 0):.3f}",
-        )
+        if not hay_serie:
+            ui.kpi("Anomalía", "Sin datos", "Sin serie de sensores")
+        else:
+            ui.kpi(
+                "Anomalía",
+                "🔴 Sí" if anomalia else "🟢 No",
+                f"Puntuación: {ra.get('puntuacion', 0):.3f}",
+            )
     with k2:
         ui.kpi(
             "Incertidumbre",
@@ -225,8 +267,14 @@ if st.session_state.grafo_ejecutado and st.session_state.estado_agente:
         )
 
     # --- Alerta de anomalía ---
-    st.markdown("### 🔔 Anomalía detectada" if anomalia else "### ✅ Sin anomalía")
-    if anomalia:
+    if not hay_serie:
+        st.markdown("### ℹ️ Sin datos de sensores")
+        st.info(
+            "No se cargó ninguna serie de sensores. "
+            "Usa uno de los escenarios precargados (A, B o C) para analizar presiones."
+        )
+    elif anomalia:
+        st.markdown("### 🔔 Anomalía detectada")
         afect = ra.get("sensores_afectados") or []
         col_r1, col_r2 = st.columns(2)
         with col_r1:
@@ -242,6 +290,7 @@ if st.session_state.grafo_ejecutado and st.session_state.estado_agente:
                 ", ".join(afect) if afect else "Ninguno identificado",
             )
     else:
+        st.markdown("### ✅ Sin anomalía")
         st.info(
             "No se detectó anomalía en la serie de sensores. "
             "El flujo termina aquí a menos que la incertidumbre sea alta."
@@ -279,10 +328,17 @@ if st.session_state.grafo_ejecutado and st.session_state.estado_agente:
             st.markdown(f"**{i}.** {paso}")
     elif anomalia:
         st.markdown("### 🔧 Plan de inspección")
-        st.warning(
-            "No se pudo generar un plan de inspección desde el manual. "
-            "Consulte los procedimientos de su EPS."
-        )
+        if not _indice_manual_disponible():
+            st.warning(
+                "⚠️ Falta el índice del manual (`data/manuales/indice/tfidf.joblib`). "
+                "Coloca los PDFs en `data/manuales/originales/` y ejecuta "
+                "`python -m src.rag.indexar` para habilitar las recomendaciones con cita."
+            )
+        else:
+            st.warning(
+                "No se pudo generar un plan de inspección desde el manual. "
+                "Consulte los procedimientos de su EPS."
+            )
 
     # --- Fragmentos del manual ---
     if frags:

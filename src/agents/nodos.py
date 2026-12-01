@@ -28,6 +28,27 @@ from src.agents.registro import registrar_orden_inspeccion
 # Helpers internos
 # ---------------------------------------------------------------------------
 
+def _resumen_foto(ruta: Any) -> str:
+    """Devuelve una descripción corta de la foto sin volcar bytes crudos."""
+    if ruta is None:
+        return "sin imagen"
+    if isinstance(ruta, (bytes, bytearray)):
+        return f"foto: {len(ruta)} bytes"
+    nombre = getattr(ruta, "name", None)
+    if nombre:
+        return f"foto: {str(nombre)[:60]}"
+    return f"foto: {str(ruta)[:60]}"
+
+
+def _firma_foto(ruta: Any) -> str:
+    """Identificador ligero para detectar si cambió la foto entre intentos."""
+    if ruta is None:
+        return "none"
+    if isinstance(ruta, (bytes, bytearray)):
+        return f"bytes:{len(ruta)}:{hash(bytes(ruta))}"
+    return f"obj:{type(ruta).__name__}:{str(ruta)[:120]}"
+
+
 def _entrada_resumen(estado: dict) -> str:
     """Extrae un resumen corto de la entrada para la traza."""
     serie = estado.get("serie_sensores")
@@ -37,12 +58,8 @@ def _entrada_resumen(estado: dict) -> str:
         except Exception:
             return "serie (forma desconocida)"
     ruta = estado.get("ruta_foto")
-    if ruta:
-        try:
-            nombre = getattr(ruta, "name", str(ruta))
-            return f"foto: {nombre[:60]}"
-        except Exception:
-            return "foto (objeto)"
+    if ruta is not None:
+        return _resumen_foto(ruta)
     return estado.get("solicitud", "")[:80]
 
 
@@ -168,20 +185,42 @@ def nodo_detectar_anomalia(estado: dict) -> dict:
 # ---------------------------------------------------------------------------
 
 def nodo_pedir_foto(estado: dict) -> dict:
-    """Registra en la traza que se solicita (o re-solicita) una foto."""
+    """Registra en la traza que se solicita una foto o detecta si no hubo foto nueva."""
     t0 = time.perf_counter()
     intentos = estado.get("intentos_foto", 0)
     ruta = estado.get("ruta_foto")
+    errores = list(estado.get("errores") or [])
+    incertidumbre = float(estado.get("incertidumbre", 0.0))
+    foto_resumen = _resumen_foto(ruta)
 
     if intentos == 0:
+        reintento_sin_foto_nueva = False
         resumen = "Primera solicitud de foto de inspección"
     else:
-        resumen = f"Re-solicitud de foto (intento {intentos + 1}): foto anterior no evaluable"
+        firma_actual = _firma_foto(ruta)
+        firma_previa = estado.get("foto_previa_firma")
+        if ruta is None or firma_actual == firma_previa:
+            reintento_sin_foto_nueva = True
+            incertidumbre = min(1.0, incertidumbre + 0.15)
+            resumen = (
+                f"No se aportó foto nueva (intento {intentos + 1}); "
+                f"se omite reanálisis (incertidumbre={incertidumbre:.2f})"
+            )
+            errores.append(
+                "No se aportó una foto nueva tras la imagen no evaluable; "
+                "se continuó el flujo con incertidumbre registrada."
+            )
+        else:
+            reintento_sin_foto_nueva = False
+            resumen = f"Re-solicitud con nueva foto (intento {intentos + 1})"
 
     ms = (time.perf_counter() - t0) * 1000
-    traza = _agregar_traza(estado, "pedir_foto", "—", ms, str(ruta)[:80], resumen)
+    traza = _agregar_traza(estado, "pedir_foto", "—", ms, foto_resumen, resumen)
 
     return {
+        "reintento_sin_foto_nueva": reintento_sin_foto_nueva,
+        "incertidumbre": incertidumbre,
+        "errores": errores,
         "traza": traza,
         "herramientas_llamadas": _agregar_herramienta(estado, "pedir_foto"),
     }
@@ -253,13 +292,14 @@ def nodo_analizar_foto(estado: dict) -> dict:
     ms = (time.perf_counter() - t0) * 1000
     traza = _agregar_traza(
         estado, "analizar_foto", "analizar_inspeccion_visual()", ms,
-        str(ruta)[:80] if ruta else "sin imagen",
+        _resumen_foto(ruta),
         resumen,
     )
 
     return {
         "hallazgo_visual": hallazgo,
         "intentos_foto": intentos,
+        "foto_previa_firma": _firma_foto(ruta),
         "incertidumbre": incertidumbre,
         "errores": errores,
         "traza": traza,

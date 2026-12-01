@@ -361,6 +361,56 @@ def test_registrar_orden_simulacion(tmp_path, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
+# 12. Reintento sin foto nueva no reanaliza en vano ni vuelca bytes en traza
+# ---------------------------------------------------------------------------
+
+def test_reintento_sin_foto_nueva_no_reanaliza_y_bytes_en_traza(monkeypatch):
+    """Con foto no evaluable y sin foto nueva, no se reanaliza ni se vuelcan bytes."""
+    import io
+    from PIL import Image
+
+    llamadas = []
+
+    def _mock_analizar(ruta):
+        llamadas.append(type(ruta).__name__)
+        return {
+            "clase": "indeterminada",
+            "etiqueta": "Imagen indeterminada",
+            "confianza": 0.2,
+            "evaluable": False,
+            "clase_modelo": "indeterminada",
+            "probabilidades": {},
+            "umbral": 0.35,
+            "motivo": "imagen indeterminada",
+            "modelo": "efficientnet-b0",
+            "error": None,
+        }
+
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (10, 10, 10)).save(buf, format="JPEG")
+    foto_bytes = buf.getvalue()
+
+    monkeypatch.setattr("src.agents.nodos.analizar_inspeccion_visual", _mock_analizar)
+    grafo = compilar_grafo()
+    estado = grafo.invoke(
+        _estado_base(
+            serie_sensores=_serie(dias=20, caida=3.0),
+            ruta_foto=foto_bytes,
+        )
+    )
+
+    # Solo se analizó una vez (no se reintentó en vano con la misma imagen)
+    assert len(llamadas) == 1
+    assert any(
+        t["nodo"] == "pedir_foto" and "no se aportó foto nueva" in t["resultado_resumen"].lower()
+        for t in estado["traza"]
+    )
+    # No se volcaron bytes crudos en entrada_resumen
+    assert all("b'\\xff" not in t["entrada_resumen"] for t in estado["traza"])
+    assert any("bytes" in t["entrada_resumen"] for t in estado["traza"])
+
+
+# ---------------------------------------------------------------------------
 # Guardar tiempos al finalizar la sesión de pruebas
 # ---------------------------------------------------------------------------
 

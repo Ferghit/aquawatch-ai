@@ -45,7 +45,7 @@ class EstadoAgente(TypedDict):
     # ---- entradas del usuario ----
     solicitud: str                        # descripción textual del técnico
     serie_sensores: Optional[Any]         # pd.DataFrame horario con presiones
-    ruta_foto: Optional[str]              # ruta / bytes / objeto subido / PIL
+    ruta_foto: Optional[Any]              # ruta / bytes / objeto subido / PIL
 
     # ---- resultados de cada bloque ----
     resultado_anomalia: Optional[dict]    # salida de evaluar_anomalia()
@@ -58,6 +58,8 @@ class EstadoAgente(TypedDict):
     incertidumbre: float                  # 0..1 acumulada a lo largo del grafo
     aprobacion: Optional[bool]            # None=pendiente, True=aprobado, False=rechazado
     intentos_foto: int                    # cuántas fotos se han intentado analizar
+    foto_previa_firma: Optional[str]      # firma de la última foto analizada
+    reintento_sin_foto_nueva: bool        # True si se re-pidió foto pero no cambió
     detenido: bool                        # True si el agente se detuvo por incertidumbre alta
 
     # ---- trazabilidad ----
@@ -78,6 +80,13 @@ def _ruta_tras_detectar(estado: EstadoAgente) -> str:
     if not ra.get("anomalia", False):
         return END
     return "pedir_foto"
+
+
+def _ruta_tras_pedir_foto(estado: EstadoAgente) -> str:
+    """Si en un reintento no se aportó foto nueva, evita reanalizar la misma imagen."""
+    if estado.get("reintento_sin_foto_nueva", False):
+        return "recuperar_manual"
+    return "analizar_foto"
 
 
 def _ruta_tras_analizar_foto(estado: EstadoAgente) -> str:
@@ -127,7 +136,14 @@ def compilar_grafo():
         {"pedir_foto": "pedir_foto", END: END},
     )
 
-    g.add_edge("pedir_foto", "analizar_foto")
+    g.add_conditional_edges(
+        "pedir_foto",
+        _ruta_tras_pedir_foto,
+        {
+            "analizar_foto": "analizar_foto",
+            "recuperar_manual": "recuperar_manual",
+        },
+    )
 
     g.add_conditional_edges(
         "analizar_foto",
