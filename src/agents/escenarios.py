@@ -93,43 +93,43 @@ def escenario_a_serie_anomalia() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def escenario_b_foto() -> dict[str, Any]:
-    """Busca una foto real en data/fotos/raw/ (ignorada por git).
+    """Foto de ejemplo para la demo.
 
-    Prioridad: corrosion/ > humedad/ > cualquier clase.
-    Si no existe ninguna foto, devuelve ruta=None con una instrucción.
+    Busca primero en data/ejemplos_fotos/ (viene en el repo, así funciona en cualquier PC) y,
+    si no hay, en data/fotos/raw/ (ignorada por git). Prioridad: corrosion > humedad > sin_hallazgo > indeterminada.
     """
     from src.vision.config import RAW_DIR
 
-    candidatos = [
-        RAW_DIR / "corrosion",
-        RAW_DIR / "humedad",
-        RAW_DIR / "sin_hallazgo",
-        RAW_DIR / "indeterminada",
-    ]
-    for carpeta in candidatos:
-        if carpeta.is_dir():
-            fotos = sorted(carpeta.glob("*.jpg")) + sorted(carpeta.glob("*.jpeg")) + sorted(carpeta.glob("*.png"))
+    ejemplos = RAIZ / "data" / "ejemplos_fotos"
+    for clase in ("corrosion", "humedad", "sin_hallazgo", "indeterminada"):
+        fotos = []
+        for carpeta, patron in ((ejemplos, f"{clase}*"), (RAW_DIR / clase, "*")):
+            if carpeta.is_dir():
+                fotos = sorted(f for ext in ("jpg", "jpeg", "png") for f in carpeta.glob(f"{patron}.{ext}"))
             if fotos:
-                ruta = fotos[0]
-                clase = carpeta.name
-                return {
-                    "ruta": str(ruta),
-                    "descripcion": f"Foto de {clase}: {ruta.name}",
-                    "solicitud": f"Revisión visual de tubería — se detectó indicio de {clase}",
-                    "info": f"Clase esperada: {clase}. Ruta: {ruta}",
-                    "error": None,
-                }
+                break
+        if fotos:
+            ruta = fotos[0]
+            return {
+                "ruta": str(ruta),
+                "descripcion": f"Foto de ejemplo ({clase}): {ruta.name}",
+                "solicitud": f"Revisión visual de tubería — se detectó indicio de {clase}",
+                "info": (
+                    f"Clase esperada: {clase}. Es una foto de ejemplo del repo; "
+                    "también puedes subir la tuya en el formulario."
+                ),
+                "error": None,
+            }
 
     return {
         "ruta": None,
         "descripcion": "Foto de inspección (no disponible localmente)",
         "solicitud": "Revisión visual de tubería",
         "info": (
-            "No se encontraron fotos en data/fotos/raw/. "
-            "Coloca imágenes en data/fotos/raw/corrosion/, "
-            "data/fotos/raw/humedad/ o sube una foto manualmente."
+            "No se encontraron fotos de ejemplo en data/ejemplos_fotos/ ni en data/fotos/raw/. "
+            "Sube una foto manualmente en el formulario."
         ),
-        "error": "No hay fotos en data/fotos/raw/.",
+        "error": "No hay fotos de ejemplo.",
     }
 
 

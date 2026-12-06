@@ -100,7 +100,7 @@ datos = f"""
 </ul>
 <div class="src">Fuente: sitio de la competencia BattLeDIM, battledim.ucy.ac.cy</div></div>
 <div class="aw-ic" style="--c:{ui.AMBAR}"><div class="t"><span class="e">📷</span>Dataset 2 · Fotos de inspección</div>
-<p><b>407 fotos</b> en 4 clases, seleccionadas de datasets públicos de <b>Roboflow Universe</b> (licencia CC BY 4.0).</p>
+<p><b>407 fotos</b> en 4 clases, de origen público (la guía menciona <b>Roboflow Universe</b>). Proyecto, autor y licencia originales aún sin verificar.</p>
 <ul>
 <li><b>Corrosión (120):</b> dataset «corrosion classification», corrosión de metal en general.</li>
 <li><b>Humedad (120):</b> dataset «Mouldy wall classification», moho en paredes.</li>
