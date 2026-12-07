@@ -1,7 +1,6 @@
 # AquaWatch AI · Grupo 05 · Sistemas Inteligentes (UNT 2026-II)
 
-Detecta anomalías en una red de agua con sensores, revisa fotos de inspección y propone qué inspeccionar, con validación de una persona. Todo se entrega en **Streamlit**.
-
+Detecta anomalías en una red de agua con sensores, revisa fotos de inspección y propone qué inspeccionar, con validación de una persona.
 ## Cómo correr la app
 ```
 pip install -r requirements.txt
@@ -14,8 +13,8 @@ Pruebas: `python -m pytest tests`
 | Carpeta | Contenido |
 |---|---|
 | `app.py`, `Inicio.py`, `pages/` | Aplicación: Inicio y Bloques A, B, C, D |
-| `src/ml` | Bloque A (Persona 1): datos, modelos, `evaluar_anomalia` |
-| `src/vision` | Bloque B (Persona 2): datos, modelos, `analizar_inspeccion_visual` |
+| `src/ml` | Bloque A : datos, modelos, `evaluar_anomalia` |
+| `src/vision` | Bloque B : datos, modelos, `analizar_inspeccion_visual` |
 | `src/rag`, `src/agents` | Bloques C, D (vacíos por ahora) |
 | `tests/` | Pruebas |
 | `ui.py` | Estilos y componentes comunes de las páginas |
@@ -26,7 +25,7 @@ Los CSV deben estar en `data/sensores/` (o define `AQUAWATCH_DATA`, o déjalos e
 Se usa 2018 para entrenar y validar (por bloques de fechas con purga de 7 días) y 2019 como prueba final.
 Fuente: http://battledim.ucy.ac.cy/ (ver licencia en la página del dataset).
 
-## Función para el agente (Persona 2 y Bloque D)
+## Función para el agente
 ```python
 from src.ml.sensores import evaluar_anomalia
 evaluar_anomalia(serie)
@@ -35,10 +34,10 @@ evaluar_anomalia(serie)
 ```
 Con menos de 16 días devuelve `anomalia: False` con `incertidumbre: 1.0`.
 
-## Bloque B · Visión (Persona 2)
+## Bloque B · Visión 
 Clasifica una foto de inspección en **corrosion**, **humedad**, **sin_hallazgo** o **indeterminada** (borrosa, oscura, quemada, pixelada o tapada) y dice si es *evaluable*.
 
-### Función para el agente (Persona 3 y Bloque D)
+### Función para el agente
 ```python
 from src.vision.inspeccion import analizar_inspeccion_visual
 analizar_inspeccion_visual(ruta_imagen)     # ruta, bytes, archivo subido o PIL.Image
@@ -119,14 +118,8 @@ python -m src.rag.evaluar
 
 La pestaña **Evaluación del RAG** muestra Recall@k, precisión de páginas recuperadas, una comparación editable RAG/sin RAG y campos para fidelidad, cobertura, exactitud de citas y abstenciones. Los puntajes guardados son una revisión preliminar que debe validar el grupo. Para generar o actualizar las respuestas comparativas se puede ejecutar `python -m src.rag.evaluar --generar-respuestas`; esto requiere `GROQ_API_KEY` y realiza hasta 40 solicitudes, sujetas a los límites de tu cuenta. Se guardan avances parciales y las preguntas completadas se reutilizan al reanudar. Q20 adjunta `data/manuales/evaluacion/documento_inyeccion.txt`, una prueba sintética de instrucciones maliciosas que permanece fuera del índice RAG.
 
-## Estado
-- [x] Bloque A (Persona 1)
-- [x] Bloque B · Visión (Persona 2) — primera prueba con fotos propias completada. Fuentes y licencias originales sin verificar.
-- [ ] Bloque C · Manual y chat (Persona 3) — ingesta, RAG local, chat y evaluación de recuperación implementados; pendientes generación comparativa sin/con RAG y revisión humana de faithfulness, cobertura y citas (requiere clave de modelo).
-- [x] Bloque D · Agente (Persona 4) — grafo LangGraph, rutas condicionales, traza, validación del técnico, escenarios precargados, reporte descargable y pruebas pytest completados.
 
-
-## Bloque D · Agente (Persona 4)
+## Bloque D · Agente
 
 Integra los Bloques A, B y C en un grafo LangGraph con estado tipado, rutas condicionales, trazabilidad por nodo y validación del técnico antes de registrar la orden.
 
